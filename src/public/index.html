@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gatznime API · Dashboard</title>
+    <!-- Font & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0b0f1c 0%, #141b2b 100%);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* glassmorphic card style */
+        .dashboard-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* header dengan aksen */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            font-weight: 600;
+            font-size: 2rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-section i {
+            background: #2d3a5e;
+            padding: 10px 14px;
+            border-radius: 18px;
+            color: #a5b4fc;
+            font-size: 1.2rem;
+            -webkit-text-fill-color: #a5b4fc;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .badge {
+            background: rgba(99, 102, 241, 0.2);
+            padding: 6px 14px;
+            border-radius: 40px;
+            border: 1px solid #4f52b5;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        /* grid area utama */
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* setiap endpoint sebagai card interaktif */
+        .api-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            border-radius: 24px;
+            padding: 1.3rem 1.2rem;
+            transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 15px 30px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        .api-card:hover {
+            border-color: #6366f1;
+            transform: translateY(-4px);
+            box-shadow: 0 25px 35px -12px #1e1f4b;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .card-header i {
+            font-size: 1.5rem;
+            color: #818cf8;
+            background: rgba(99, 102, 241, 0.15);
+            padding: 8px;
+            border-radius: 14px;
+        }
+
+        .card-header h3 {
+            font-weight: 500;
+            font-size: 1.25rem;
+            color: #f1f5f9;
+        }
+
+        .api-card p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 1.4rem;
+            line-height: 1.5;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .input-wrapper input {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 12px 16px;
+            color: white;
+            font-family: 'Inter', monospace;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.15s;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #475569;
+            font-size: 0.85rem;
+        }
+
+        button {
+            background: linear-gradient(145deg, #4f52e0, #6366f1);
+            border: none;
+            padding: 12px 18px;
+            border-radius: 18px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid #818cf8;
+            box-shadow: 0 6px 14px rgba(79, 82, 224, 0.25);
+            width: 100%;
+        }
+
+        button i {
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background: linear-gradient(145deg, #6366f1, #4f52e0);
+            box-shadow: 0 8px 18px #3b3f9e;
+            border-color: #a5b4fc;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        /* wilayah response */
+        .response-area {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            border: 1px solid #334155;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 20px 35px -10px #020617;
+        }
+
+        .response-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .response-header h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .response-header h2 i {
+            color: #38bdf8;
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: 1px solid #475569;
+            box-shadow: none;
+            width: auto;
+            padding: 8px 16px;
+            border-radius: 40px;
+            background: #1e293b;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+        }
+
+        .clear-btn:hover {
+            background: #2d3b52;
+            border-color: #818cf8;
+        }
+
+        pre {
+            background: #0b111e;
+            padding: 1.2rem 1.5rem;
+            border-radius: 22px;
+            border: 1px solid #2d3a5a;
+            color: #cbd5e1;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 450px;
+            scrollbar-width: thin;
+            scrollbar-color: #6366f1 #1e293b;
+        }
+
+        pre::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        pre::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        pre::-webkit-scrollbar-thumb {
+            background: #6366f1;
+            border-radius: 10px;
+        }
+
+        /* loading skeleton (dipasangkan via js nanti) */
+        .loading-skeleton {
+            color: #94a3b8 !important;
+            background: #0f1a2b;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            text-align: center;
+            color: #55657b;
+            font-size: 0.8rem;
+            border-top: 1px dashed #2d3a5a;
+            padding-top: 1.5rem;
+        }
+
+        /* utility */
+        .text-accent {
+            color: #818cf8;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- header -->
+        <div class="header">
+            <div class="title-section">
+                <h1>
+                    <i class="fas fa-cubes"></i> 
+                    gatznime · API dashboard
+                </h1>
+            </div>
+            <div class="badge">
+                <i class="fas fa-cloud" style="margin-right: 6px;"></i> endpoint v1 · realtime
+            </div>
+        </div>
+
+        <!-- grid semua endpoint -->
+        <div class="api-grid">
+            <!-- Home -->
+            <div class="api-card">
+                <div class="card-header">
+                    <i class="fas fa-home"></i>
+                    <h3>Home</h3>
+                </div>
+                <p>Anime terbaru, rekomendasi & update</p>
+                <button onclick="callApi('/api/home')">
+                    <i class="fas fa-play"></i> Execute
+                </button>
+            </div>
+
+            <!-- Ongoing -->
+            <div class="api-card">
+                <div class="card-header">
+                    <i class="fas fa-sync-alt"></i>
+                    <h3>Ongoing</h3>
+                </div>
+                <p>Anime yang sedang tayang (musim ini)</p>
+                <button onclick="callApi('/api/ongoing')">
+                    <i class="fas fa-play"></i> Execute
+                </button>
+            </div>
+
+            <!-- Popular -->
+            <div class="api-card">
+                <div class="card-header">
+                    <i class="fas fa-fire"></i>
+                    <h3>Popular</h3>
+                </div>
+                <p>Peringkat anime paling populer</p>
+                <button onclick="callApi('/api/popular')">
+                    <i class="fas fa-play"></i> Execute
+                </button>
+            </div>
+
+            <!-- Complete -->
+            <div class="api-card">
+                <div class="card-header">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Complete</h3>
+                </div>
+                <p>Anime yang sudah tamat</p>
+                <button onclick="callApi('/api/complete')">
+                    <i class="fas fa-play"></i> Execute
+                </button>
+            </div>
+
+            <div class="section">
+  <h3>Schedule</h3>
+  <button onclick="callApi('/api/schedule')">Execute</button>
+</div>
+            <!-- Search -->
+            <div class="api-card">
+                <div class="card-header">
+                    <i class="fas fa-search"></i>
+                    <h3>Search</h3>
+                </div>
+                <p>Cari anime berdasarkan judul</p>
+                <div class="input-wrapper">
+                    <input type="text" id="searchInput" placeholder="contoh: Naruto" value="Naruto">
+                    <button onclick="search()">
+                        <i class="fas fa-magnifying-glass"></i> Execute
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detail -->
+            <div class="api-card">
+                <div class="card-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Detail</h3>
+                </div>
+                <p>Ambil detail lengkap anime</p>
+                <div class="input-wrapper">
+                    <input type="text" id="detailInput" placeholder="https://gatznime.my.id/anime/...">
+                    <button onclick="detail()">
+                        <i class="fas fa-eye"></i> Execute
+                    </button>
+                </div>
+            </div>
+
+            <!-- Episode -->
+            <div class="api-card">
+                <div class="card-header">
+                    <i class="fas fa-film"></i>
+                    <h3>Episode</h3>
+                </div>
+                <p>Streaming & informasi episode</p>
+                <div class="input-wrapper">
+                    <input type="text" id="episodeInput" placeholder="https://gatznime.my.id/...episode-1">
+                    <button onclick="episode()">
+                        <i class="fas fa-video"></i> Execute
+                    </button>
+                </div>
+            </div>
+        </div> <!-- end grid -->
+
+        <!-- response panel -->
+        <div class="response-area">
+            <div class="response-header">
+                <h2>
+                    <i class="fas fa-terminal"></i> 
+                    Response — <span id="endpointLabel" style="font-size:0.9rem; color:#94a3b8;">waiting</span>
+                </h2>
+                <button class="clear-btn" id="clearBtn" onclick="clearOutput()">
+                    <i class="fas fa-eraser"></i> clear
+                </button>
+            </div>
+            <pre id="output"><i class="fas fa-arrow-left" style="margin-right:8px; color:#38bdf8;"></i>Execute salah satu endpoint untuk melihat hasil JSON</pre>
+        </div>
+
+        <!-- footer kecil -->
+        <div class="footer-note">
+            <i class="fas fa-bolt" style="margin-right:6px;"></i>  UI modern by profesional · fetch ke endpoint relatif
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- ELEMEN DOM -----
+            const outputEl = document.getElementById('output');
+            const endpointLabel = document.getElementById('endpointLabel');
+            const clearBtn = document.getElementById('clearBtn');
+
+            // simpan last request untuk label
+            let lastEndpoint = '';
+
+            // helper show loading
+            function setLoading() {
+                outputEl.innerHTML = '<span class="loading-skeleton"><i class="fas fa-spinner fa-pulse" style="margin-right:10px;"></i> fetching data ...</span>';
+                endpointLabel.innerText = 'loading...';
+            }
+
+            // core fetch function (diperbaiki error handling + json)
+            async function callApi(endpoint, showLabel = true) {
+                try {
+                    setLoading();
+                    if (showLabel) {
+                        lastEndpoint = endpoint;
+                        endpointLabel.innerText = endpoint;
+                    }
+
+                    const res = await fetch(endpoint);
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status} · ${res.statusText}`);
+                    }
+                    const json = await res.json();
+                    // pretty print
+                    outputEl.innerHTML = ''; // reset
+                    outputEl.innerText = JSON.stringify(json, null, 2);
+                } catch (err) {
+                    outputEl.innerHTML = `<span style="color:#f87171;"><i class="fas fa-circle-exclamation" style="margin-right:8px;"></i>Error: ${err.message}</span>`;
+                    endpointLabel.innerText = 'error';
+                }
+            }
+
+            // ----- fungsi global (dipanggil dari tombol) -----
+            window.callApi = function(endpoint) {
+                callApi(endpoint, true);
+            };
+
+            window.search = function() {
+                const q = document.getElementById('searchInput').value.trim();
+                if (!q) {
+                    alert('Masukkan keyword pencarian');
+                    return;
+                }
+                callApi(`/api/search?q=${encodeURIComponent(q)}`, true);
+            };
+
+            window.detail = function() {
+                const url = document.getElementById('detailInput').value.trim();
+                if (!url) {
+                    alert('Masukkan URL detail anime');
+                    return;
+                }
+                callApi(`/api/detail?url=${encodeURIComponent(url)}`, true);
+            };
+
+            window.episode = function() {
+                const url = document.getElementById('episodeInput').value.trim();
+                if (!url) {
+                    alert('Masukkan URL episode');
+                    return;
+                }
+                callApi(`/api/episode?url=${encodeURIComponent(url)}`, true);
+            };
+
+            window.clearOutput = function() {
+                outputEl.innerHTML = '<i class="fas fa-arrow-left" style="margin-right:8px; color:#38bdf8;"></i>Execute salah satu endpoint untuk melihat hasil JSON';
+                endpointLabel.innerText = 'cleared';
+                lastEndpoint = '';
+            };
+
+            // optional: jalankan demo home saat pertama load? lebih baik biarkan kosong.
+            // tapi biar ada contoh, bisa uncomment baris dibawah (tidak wajib)
+            // setTimeout(() => callApi('/api/home', true), 100);
+        })();
+    </script>
+    <!-- minor fix untuk menampilkan placeholder dengan font icon -->
+</body>
+</html>
